@@ -7,7 +7,7 @@ Budget 9.5 hours. This plan supersedes the historical three-day estimate. Decisi
 | 1 | Initialize Git, scaffold Android/Web and Python, resolve packages, run Chrome and GET /health, check Android build | 1 h | Complete |
 | 2 | Material 3 shell, Firebase email/password authentication, protected routes and persistent student profile | 1.5 h | Complete |
 | 3 | Validate and seed 40–50 sourced scholarships. Verify catalog filters, weighted matching, coverage and three-state eligibility | 2.5 h | Implemented; live Firebase seed pending credentials |
-| 4 | Test four quick actions, bounded Gemini intent routing, personalized checklist and consent-based editable SOP | 1.5 h | Pending |
+| 4 | Test four quick actions, bounded Gemini intent routing, personalized checklist and consent-based editable SOP | 1.5 h | Implemented; live Firebase integration pending |
 | 5 | Persist tracker updates and verify approved reminders on Android and in-app reminders on Chrome | 1 h | Pending |
 | 6 | Verify ownership, authentication and complete student journey. Install demo APK and record setup and test evidence | 2 h | Pending |
 
@@ -34,3 +34,10 @@ Reuse nine screens for authentication, profile, home, explorer/matches, scholars
 - Added authenticated catalog, detail and match endpoints, weighted matching with coverage and three-state eligibility, Explore filters, and dashboard recommendations.
 - Six backend tests passed, covering matching, comparable grades, unknowns, mandatory failures, catalog search, missing authentication and verified-UID profile lookup. Authentication and Firestore ownership lookup were tested using mocks, without live Firebase.
 - Flutter analysis completed with zero issues after correcting two lints. Live Chrome and Android verification remain dependent on the seeded Firebase catalog and authenticated backend.
+
+## Phase 4 verification
+
+- Implemented four registered tools, strict server-side arguments, approved student context, and Gemini natural-language routing with at most three validated steps and one SOP generation. Failed steps preserve completed results.
+- Apply Helper supports quick actions, structured results, tool summaries, editable SOP drafts with explicit saving, saved-draft opening and per-student checklist progress using the existing application schema.
+- 17 backend tests passed (including 11 agent tests). Flutter analysis passed with zero issues. Firebase ownership and tool routing are covered by mocked local tests; Firebase Admin credentials and a seeded catalog are still required for live end-to-end verification.
+- Live Gemini Flash-Lite verified synthetic single-tool routing, a two-tool eligibility/checklist sequence and SOP generation. The initial Flash model returned a generation timeout despite successful model metadata lookup; Flash-Lite is now the configurable default. The key is stored in the ignored backend environment file, and no real student data was sent during tests.

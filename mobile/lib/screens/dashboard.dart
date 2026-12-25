@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../providers/session.dart';
 import 'scholarships.dart';
+import 'apply_helper.dart';
 
 const destinations = ['Home', 'Explore', 'AI Helper', 'Tracker'];
 const icons = [
@@ -15,7 +16,7 @@ const icons = [
 const summaries = [
   '',
   '',
-  'Eligibility guidance, document checklists and SOP drafting arrive in Phase 4.',
+  '',
   'Application tracking and local reminders arrive in Phase 5.',
 ];
 
@@ -122,6 +123,8 @@ class Dashboard extends ConsumerWidget {
                     ),
                 ] else if (index == 1) ...[
                   const Explorer(),
+                ] else if (index == 2 && uid != null) ...[
+                  ApplyHelper(key: ValueKey(uid), uid: uid),
                 ] else ...[
                   Icon(icons[index], size: 44),
                   const SizedBox(height: 16),

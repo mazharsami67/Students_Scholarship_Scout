@@ -34,3 +34,7 @@ For a USB demo, connect the authorized phone and run `adb reverse tcp:8000 tcp:8
 ## Scholarship catalog
 
 Run `backend/.venv/Scripts/python.exe backend/seed.py` to validate the catalog. Set `GOOGLE_APPLICATION_CREDENTIALS` to the Admin credential file and run `backend/.venv/Scripts/python.exe backend/seed.py --apply` to seed and verify Firestore. The authenticated API uses the same credentials. Flutter defaults to the local backend at port 8000; use USB ADB reverse for the Android debug demo.
+
+## Apply Helper
+
+The backend loads `backend/.env` for `GEMINI_API_KEY` and optional `GEMINI_MODEL`. Keep this file private and outside Git. The three local tools work without Gemini; natural-language routing and SOP drafting require the server-side key and student consent.
