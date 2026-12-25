@@ -1,0 +1,21 @@
+# Scholarship Scout | One-day MVP
+
+Budget 9.5 hours. This plan supersedes the historical three-day estimate. Decisions D1–D12 are approved with the revised D5 in AGENTS.md.
+
+| Phase | Deliverable and completion check | Budget | Status |
+|---|---|---:|---|
+| 1 | Initialize Git, scaffold Android/Web and Python, resolve packages, run Chrome and GET /health, check Android build | 1 h | Complete |
+| 2 | Material 3 shell, Firebase email/password authentication, protected routes and persistent student profile | 1.5 h | Pending |
+| 3 | Validate and seed 40–50 sourced scholarships. Verify catalog filters, weighted matching, coverage and three-state eligibility | 2.5 h | Pending |
+| 4 | Test four quick actions, bounded Gemini intent routing, personalized checklist and consent-based editable SOP | 1.5 h | Pending |
+| 5 | Persist tracker updates and verify approved reminders on Android and in-app reminders on Chrome | 1 h | Pending |
+| 6 | Verify ownership, authentication and complete student journey. Install demo APK and record setup and test evidence | 2 h | Pending |
+
+Reuse nine screens for authentication, profile, home, explorer/matches, scholarship detail, helper/checklist, SOP editor, tracker and application detail. Keep backend logic in small modules with simple functions.
+
+## Phase 1 verification
+
+- Flutter launched the scaffold on Chrome (port 7357, exit 0). Flutter reported a Chromium cleanup warning on exit.
+- Uvicorn served GET /health over loopback with HTTP 200 and {"status":"ok"}. The Windows Python 3.11 environment passed pip check.
+- The Android debug APK built with compile SDK 37, core library desugaring and Kotlin incremental compilation disabled for the cross-drive project/cache setup. Artifact: mobile/build/app/outputs/flutter-apk/app-debug.apk. Device installation is scheduled for Phase 6.
+- FlutterFire CLI 1.5.0 and the Firebase packages are installed. Live Firebase configuration and authentication verification belong to Phase 2.
