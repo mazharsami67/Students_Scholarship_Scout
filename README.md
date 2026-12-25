@@ -30,3 +30,7 @@ To regenerate the client configuration from `mobile/`, run `dart pub global run 
 Backend-only credentials use the environment variables in `backend/.env.example`. Keep the Admin JSON outside the repository.
 
 For a USB demo, connect the authorized phone and run `adb reverse tcp:8000 tcp:8000`. Use the device loopback endpoint with a narrowly scoped debug network policy if needed.
+
+## Scholarship catalog
+
+Run `backend/.venv/Scripts/python.exe backend/seed.py` to validate the catalog. Set `GOOGLE_APPLICATION_CREDENTIALS` to the Admin credential file and run `backend/.venv/Scripts/python.exe backend/seed.py --apply` to seed and verify Firestore. The authenticated API uses the same credentials. Flutter defaults to the local backend at port 8000; use USB ADB reverse for the Android debug demo.

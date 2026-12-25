@@ -8,6 +8,7 @@ import 'providers/session.dart';
 import 'screens/auth.dart';
 import 'screens/dashboard.dart';
 import 'screens/profile.dart';
+import 'screens/scholarships.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -112,6 +113,11 @@ class _ScoutAppState extends ConsumerState<ScoutApp> {
               ? const SizedBox.shrink()
               : ProfileScreen(key: ValueKey(uid), uid: uid);
         },
+      ),
+      GoRoute(
+        path: '/scholarships/:id',
+        builder: (_, state) =>
+            ScholarshipDetail(id: state.pathParameters['id']!),
       ),
       for (final path in destinations)
         GoRoute(

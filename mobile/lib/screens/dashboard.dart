@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../providers/session.dart';
+import 'scholarships.dart';
 
 const destinations = ['Home', 'Explore', 'AI Helper', 'Tracker'];
 const icons = [
@@ -13,7 +14,7 @@ const icons = [
 ];
 const summaries = [
   '',
-  'Scholarship search and personalized matches arrive in Phase 3.',
+  '',
   'Eligibility guidance, document checklists and SOP drafting arrive in Phase 4.',
   'Application tracking and local reminders arrive in Phase 5.',
 ];
@@ -87,13 +88,16 @@ class Dashboard extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
+                  Text(
+                    'Recommended scholarships',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const Recommendations(),
+                  TextButton(
+                    onPressed: () => context.go('/explore'),
+                    child: const Text('Explore all scholarships'),
+                  ),
                   for (final item in [
-                    (
-                      'Recommended scholarships',
-                      'Personalized matches arrive with the catalog.',
-                      Icons.explore_outlined,
-                      '/explore',
-                    ),
                     (
                       'Upcoming deadlines',
                       'Deadlines will appear for tracked scholarships.',
@@ -116,6 +120,8 @@ class Dashboard extends ConsumerWidget {
                         onTap: () => context.go(item.$4),
                       ),
                     ),
+                ] else if (index == 1) ...[
+                  const Explorer(),
                 ] else ...[
                   Icon(icons[index], size: 44),
                   const SizedBox(height: 16),

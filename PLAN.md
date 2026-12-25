@@ -6,7 +6,7 @@ Budget 9.5 hours. This plan supersedes the historical three-day estimate. Decisi
 |---|---|---:|---|
 | 1 | Initialize Git, scaffold Android/Web and Python, resolve packages, run Chrome and GET /health, check Android build | 1 h | Complete |
 | 2 | Material 3 shell, Firebase email/password authentication, protected routes and persistent student profile | 1.5 h | Complete |
-| 3 | Validate and seed 40–50 sourced scholarships. Verify catalog filters, weighted matching, coverage and three-state eligibility | 2.5 h | Pending |
+| 3 | Validate and seed 40–50 sourced scholarships. Verify catalog filters, weighted matching, coverage and three-state eligibility | 2.5 h | Implemented; live Firebase seed pending credentials |
 | 4 | Test four quick actions, bounded Gemini intent routing, personalized checklist and consent-based editable SOP | 1.5 h | Pending |
 | 5 | Persist tracker updates and verify approved reminders on Android and in-app reminders on Chrome | 1 h | Pending |
 | 6 | Verify ownership, authentication and complete student journey. Install demo APK and record setup and test evidence | 2 h | Pending |
@@ -27,3 +27,10 @@ Reuse nine screens for authentication, profile, home, explorer/matches, scholars
 - Chrome release mode ran on port 7357 after a Windows Dart compiler crash in debug mode. Live browser SDK checks verified registration, profile creation and update, persistence of sign-in and profile data across reload, logout and subsequent password login. The running Flutter app routed to login, profile setup and home as the account state changed. The browser probe used SDK calls for data entry.
 - Live Firestore checks confirmed denials for anonymous and cross-user profile reads, a cross-user application read, and a client catalog write. An authenticated missing catalog document returned a normal missing-document response.
 - Physical Android testing remains scheduled for Phase 6. Explore, AI Helper and Tracker display their pending module states.
+
+## Phase 3 verification
+
+- Curated 45 distinct catalog records with official source URLs and explicit unknowns. The seed validator passed; current-cycle requirements remain partially verified. Application Default Credentials were unavailable, so Firestore seeding and live endpoint verification are pending.
+- Added authenticated catalog, detail and match endpoints, weighted matching with coverage and three-state eligibility, Explore filters, and dashboard recommendations.
+- Six backend tests passed, covering matching, comparable grades, unknowns, mandatory failures, catalog search, missing authentication and verified-UID profile lookup. Authentication and Firestore ownership lookup were tested using mocks, without live Firebase.
+- Flutter analysis completed with zero issues after correcting two lints. Live Chrome and Android verification remain dependent on the seeded Firebase catalog and authenticated backend.
