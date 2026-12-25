@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../providers/session.dart';
+import '../services/reminders.dart';
 
 const labels = {
   'fullName': 'Full name',
@@ -158,9 +159,22 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
               ? null
               : () async {
                   try {
+                    setState(() {
+                      busy = true;
+                      error = null;
+                    });
+                    await reminderService.cancelForUser(widget.uid);
                     await FirebaseAuth.instance.signOut();
                   } on FirebaseAuthException catch (e) {
                     if (mounted) setState(() => error = messageFor(e.code));
+                  } catch (_) {
+                    if (mounted) {
+                      setState(
+                        () => error = 'Unable to cancel device reminders before sign-out. Retry.',
+                      );
+                    }
+                  } finally {
+                    if (mounted) setState(() => busy = false);
                   }
                 },
           icon: const Icon(Icons.logout),

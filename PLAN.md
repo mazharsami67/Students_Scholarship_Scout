@@ -8,7 +8,7 @@ Budget 9.5 hours. This plan supersedes the historical three-day estimate. Decisi
 | 2 | Material 3 shell, Firebase email/password authentication, protected routes and persistent student profile | 1.5 h | Complete |
 | 3 | Validate and seed 40–50 sourced scholarships. Verify catalog filters, weighted matching, coverage and three-state eligibility | 2.5 h | Implemented; live Firebase seed pending credentials |
 | 4 | Test four quick actions, bounded Gemini intent routing, personalized checklist and consent-based editable SOP | 1.5 h | Implemented; live Firebase integration pending |
-| 5 | Persist tracker updates and verify approved reminders on Android and in-app reminders on Chrome | 1 h | Pending |
+| 5 | Persist tracker updates and verify approved reminders on Android and in-app reminders on Chrome | 1 h | Implemented; physical device verification in Phase 6 |
 | 6 | Verify ownership, authentication and complete student journey. Install demo APK and record setup and test evidence | 2 h | Pending |
 
 Reuse nine screens for authentication, profile, home, explorer/matches, scholarship detail, helper/checklist, SOP editor, tracker and application detail. Keep backend logic in small modules with simple functions.
@@ -41,3 +41,10 @@ Reuse nine screens for authentication, profile, home, explorer/matches, scholars
 - Apply Helper supports quick actions, structured results, tool summaries, editable SOP drafts with explicit saving, saved-draft opening and per-student checklist progress using the existing application schema.
 - 17 backend tests passed (including 11 agent tests). Flutter analysis passed with zero issues. Firebase ownership and tool routing are covered by mocked local tests; Firebase Admin credentials and a seeded catalog are still required for live end-to-end verification.
 - Live Gemini Flash-Lite verified synthetic single-tool routing, a two-tool eligibility/checklist sequence and SOP generation. The initial Flash model returned a generation timeout despite successful model metadata lookup; Flash-Lite is now the configurable default. The key is stored in the ignored backend environment file, and no real student data was sent during tests.
+
+## Phase 5 verification
+
+- Saved scholarships, status, notes, completed document IDs and explicitly saved SOP drafts use the existing per-user Firestore application schema. Dashboard counts and upcoming deadlines derive from the authenticated student's application stream and catalog. Security rules remain unchanged.
+- Android reminders require student approval and notification permission, use approximate scheduling and cancel on removal, status completion, sign-out or cancellation. Chrome uses device-local in-app reminders. Source-backed future deadlines are rechecked before scheduling; date-only deadlines require an independent approved reminder time.
+- A live Firebase client REST check created a temporary synthetic account and application, updated status, notes, checklist IDs and SOP, verified read/list/delete, and deleted the temporary account. This verified Firestore persistence without a seeded scholarship catalog or Admin credentials.
+- All 10 Flutter tests passed, including seven Phase 5 checks for deadline parsing, timezone and date-only handling, upcoming results, per-user reminder storage, mocked Android permission grant/denial and cancellation, and mobile dashboard due-alert display. Flutter analysis reported zero issues. Android notification delivery and live Chrome reminder display remain scheduled for Phase 6; no Android build or installation was performed.

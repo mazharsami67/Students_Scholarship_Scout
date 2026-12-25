@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../providers/session.dart';
 import '../services/scholarships.dart';
+import '../widgets/save_scholarship.dart';
 
 final recommendationsProvider = FutureProvider.autoDispose((ref) async {
   final uid = ref.watch(authProvider).value?.uid;
@@ -290,6 +291,8 @@ class _ScholarshipDetailState extends State<ScholarshipDetail> {
                     style: Theme.of(context).textTheme.headlineMedium,
                   ),
                   Text(data['provider'] as String),
+                  const SizedBox(height: 12),
+                  SaveScholarshipButton(sid: widget.id),
                   const SizedBox(height: 16),
                   Text(data['description'] as String),
                   for (final entry in [
@@ -327,7 +330,8 @@ class _ScholarshipDetailState extends State<ScholarshipDetail> {
                     'Check the official provider for the complete document list and current eligibility.',
                   ),
                   Text(data['reviewNotes'] as String),
-                  for (final source in (data['sourceUrls'] as List).cast<String>())
+                  for (final source
+                      in (data['sourceUrls'] as List).cast<String>())
                     TextButton(
                       onPressed: () async {
                         if (!await launchUrl(

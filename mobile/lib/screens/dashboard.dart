@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../providers/session.dart';
 import 'scholarships.dart';
 import 'apply_helper.dart';
+import 'tracker.dart';
 
 const destinations = ['Home', 'Explore', 'AI Helper', 'Tracker'];
 const icons = [
@@ -12,12 +13,6 @@ const icons = [
   Icons.explore_outlined,
   Icons.auto_awesome_outlined,
   Icons.bookmark_outline,
-];
-const summaries = [
-  '',
-  '',
-  '',
-  'Application tracking and local reminders arrive in Phase 5.',
 ];
 
 class Dashboard extends ConsumerWidget {
@@ -98,42 +93,22 @@ class Dashboard extends ConsumerWidget {
                     onPressed: () => context.go('/explore'),
                     child: const Text('Explore all scholarships'),
                   ),
-                  for (final item in [
-                    (
-                      'Upcoming deadlines',
-                      'Deadlines will appear for tracked scholarships.',
-                      Icons.event_outlined,
-                      '/tracker',
-                    ),
-                    (
-                      'Application statistics',
-                      'Your summary will appear when tracking is available.',
-                      Icons.bar_chart,
-                      '/tracker',
-                    ),
-                  ])
-                    Card(
-                      child: ListTile(
-                        contentPadding: const EdgeInsets.all(16),
-                        leading: Icon(item.$3),
-                        title: Text(item.$1),
-                        subtitle: Text(item.$2),
-                        onTap: () => context.go(item.$4),
-                      ),
+                  if (uid != null)
+                    ApplicationOverview(
+                      key: ValueKey('home-$uid'),
+                      uid: uid,
+                      dashboard: true,
                     ),
                 ] else if (index == 1) ...[
                   const Explorer(),
                 ] else if (index == 2 && uid != null) ...[
                   ApplyHelper(key: ValueKey(uid), uid: uid),
-                ] else ...[
-                  Icon(icons[index], size: 44),
-                  const SizedBox(height: 16),
-                  Text(
-                    section,
-                    style: Theme.of(context).textTheme.headlineMedium,
+                ] else if (index == 3 && uid != null) ...[
+                  ApplicationOverview(
+                    key: ValueKey(uid),
+                    uid: uid,
+                    dashboard: false,
                   ),
-                  const SizedBox(height: 8),
-                  Text(summaries[index]),
                 ],
               ],
             ),

@@ -1,9 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../services/scholarships.dart';
+import '../services/applications.dart';
 import 'scholarships.dart';
 
 const toolLabels = {
@@ -362,45 +362,16 @@ class AgentResult extends StatelessWidget {
   }
 }
 
-DocumentReference<Map<String, dynamic>> applicationRef(
-  String uid,
-  String sid,
-) => FirebaseFirestore.instance
-    .collection('users')
-    .doc(uid)
-    .collection('applications')
-    .doc(sid);
-
-Future<void> updateApplication(
-  String uid,
-  String sid,
-  Map<String, dynamic> changes,
-) async {
-  if (FirebaseAuth.instance.currentUser?.uid != uid) {
-    throw StateError('Sign in again.');
-  }
-  final doc = applicationRef(uid, sid);
-  await FirebaseFirestore.instance.runTransaction((transaction) async {
-    final old = await transaction.get(doc);
-    transaction.set(doc, {
-      if (!old.exists) ...{
-        'scholarshipId': sid,
-        'status': 'Saved',
-        'completedDocumentIds': <String>[],
-        'notes': '',
-        'sopDraft': null,
-        'createdAt': FieldValue.serverTimestamp(),
-      },
-      ...changes,
-      'updatedAt': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
-  });
-}
-
 class StudentChecklist extends StatefulWidget {
-  const StudentChecklist({super.key, required this.uid, required this.result});
+  const StudentChecklist({
+    super.key,
+    required this.uid,
+    required this.result,
+    this.existingOnly = false,
+  });
   final String uid;
   final Map<String, dynamic> result;
+  final bool existingOnly;
   @override
   State<StudentChecklist> createState() => _StudentChecklistState();
 }
@@ -426,6 +397,7 @@ class _StudentChecklistState extends State<StudentChecklist> {
               ? FieldValue.arrayUnion([id])
               : FieldValue.arrayRemove([id]),
         },
+        createIfMissing: !widget.existingOnly,
       );
     } catch (_) {
       if (mounted) {
@@ -479,9 +451,15 @@ class _StudentChecklistState extends State<StudentChecklist> {
 }
 
 class SopEditor extends StatefulWidget {
-  const SopEditor({super.key, required this.uid, required this.result});
+  const SopEditor({
+    super.key,
+    required this.uid,
+    required this.result,
+    this.existingOnly = false,
+  });
   final String uid;
   final Map<String, dynamic> result;
+  final bool existingOnly;
   @override
   State<SopEditor> createState() => _SopEditorState();
 }
@@ -492,8 +470,21 @@ class _SopEditorState extends State<SopEditor> {
   );
   bool saving = false;
   String? status;
+
+  @override
+  void didUpdateWidget(covariant SopEditor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (draft.text == oldWidget.result['draft'] &&
+        widget.result['draft'] != oldWidget.result['draft']) {
+      draft.text = widget.result['draft'] as String;
+    }
+  }
+
   Future<void> save() async {
-    if (draft.text.trim().isEmpty) return;
+    if (draft.text.trim().isEmpty) {
+      setState(() => status = 'Enter draft text before saving.');
+      return;
+    }
     setState(() {
       saving = true;
       status = null;
@@ -503,6 +494,7 @@ class _SopEditorState extends State<SopEditor> {
         widget.uid,
         widget.result['scholarship_id'] as String,
         {'sopDraft': draft.text.trim()},
+        createIfMissing: !widget.existingOnly,
       );
       if (mounted) setState(() => status = 'Draft saved.');
     } catch (_) {

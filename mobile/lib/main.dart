@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +12,10 @@ import 'screens/auth.dart';
 import 'screens/dashboard.dart';
 import 'screens/profile.dart';
 import 'screens/scholarships.dart';
+import 'screens/tracker.dart';
+import 'services/applications.dart';
+import 'services/reminders.dart';
+import 'models/deadline.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -62,6 +69,64 @@ class ScoutApp extends ConsumerStatefulWidget {
 
 class _ScoutAppState extends ConsumerState<ScoutApp> {
   final refresh = ValueNotifier<int>(0);
+  final messenger = GlobalKey<ScaffoldMessengerState>();
+  final announcedReminders = <int>{};
+  Timer? reminderTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    if (kIsWeb) {
+      reminderTimer = Timer.periodic(
+        const Duration(seconds: 30),
+        (_) => showDueReminder(),
+      );
+    }
+  }
+
+  void showDueReminder() {
+    if (!kIsWeb || !mounted) return;
+    final uid = ref.read(authProvider).value?.uid;
+    if (uid == null) return;
+    final apps = ref.read(applicationsProvider(uid)).value;
+    final catalog = ref.read(trackedCatalogProvider(uid)).value;
+    final reminders = ref.read(reminderProvider(uid)).value;
+    if (apps == null || catalog == null || reminders == null) return;
+    final records = catalog.records;
+    final now = DateTime.now();
+    for (final sid in upcomingApplicationIds(apps.records, records, now)) {
+      final reminder = reminders[sid];
+      if (reminder == null ||
+          !reminder.scheduled ||
+          reminder.when.isAfter(now) ||
+          reminder.deadlineSignature !=
+              verifiedDeadline(records[sid])?.signature ||
+          announcedReminders.contains(reminder.id)) {
+        continue;
+      }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted ||
+            ref.read(authProvider).value?.uid != uid ||
+            !announcedReminders.add(reminder.id)) {
+          return;
+        }
+        messenger.currentState?.showSnackBar(
+          SnackBar(
+            content: Text(
+              'Deadline reminder: ${records[sid]?['title'] ?? sid}',
+            ),
+            action: SnackBarAction(
+              label: 'View',
+              onPressed: () => router.push('/applications/$sid'),
+            ),
+          ),
+        );
+      });
+      WidgetsBinding.instance.ensureVisualUpdate();
+      break;
+    }
+  }
+
   late final router = GoRouter(
     initialLocation: '/home',
     refreshListenable: refresh,
@@ -119,6 +184,11 @@ class _ScoutAppState extends ConsumerState<ScoutApp> {
         builder: (_, state) =>
             ScholarshipDetail(id: state.pathParameters['id']!),
       ),
+      GoRoute(
+        path: '/applications/:id',
+        builder: (_, state) =>
+            ApplicationDetail(sid: state.pathParameters['id']!),
+      ),
       for (final path in destinations)
         GoRoute(
           path: '/${path.toLowerCase().replaceAll(' ', '-')}',
@@ -132,14 +202,59 @@ class _ScoutAppState extends ConsumerState<ScoutApp> {
     });
   }
 
+  Future<void> reconcileReminders(String uid) async {
+    final apps = ref.read(applicationsProvider(uid)).value;
+    final catalog = ref.read(trackedCatalogProvider(uid)).value;
+    if (apps == null ||
+        catalog == null ||
+        !apps.confirmed ||
+        !catalog.confirmed ||
+        ref.read(authProvider).value?.uid != uid) {
+      return;
+    }
+    try {
+      final changed = await reminderService.reconcile(
+        uid,
+        apps.records,
+        catalog.records,
+      );
+      if (changed && mounted && ref.read(authProvider).value?.uid == uid) {
+        ref.invalidate(reminderProvider(uid));
+      }
+      showDueReminder();
+    } catch (_) {
+      debugPrint('Unable to reconcile local reminders.');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authProvider);
-    ref.listen(authProvider, (_, _) => changed());
+    ref.listen(authProvider, (previous, next) async {
+      changed();
+      final oldUid = previous?.value?.uid;
+      if (oldUid != null && oldUid != next.value?.uid) {
+        announcedReminders.clear();
+        messenger.currentState?.clearSnackBars();
+        try {
+          await reminderService.cancelForUser(oldUid);
+        } catch (_) {
+          debugPrint('Unable to cancel signed-out reminders.');
+        }
+      }
+    });
     final uid = auth.value?.uid;
     if (uid != null) {
       ref.watch(profileProvider(uid));
       ref.listen(profileProvider(uid), (_, _) => changed());
+      ref.listen(applicationsProvider(uid), (_, _) => reconcileReminders(uid));
+      ref.listen(
+        trackedCatalogProvider(uid),
+        (_, _) => reconcileReminders(uid),
+      );
+      if (kIsWeb) {
+        ref.listen(reminderProvider(uid), (_, _) => showDueReminder());
+      }
     }
     const navy = Color(0xff0b1f3a);
     const teal = Color(0xff007f79);
@@ -147,6 +262,7 @@ class _ScoutAppState extends ConsumerState<ScoutApp> {
       title: 'Scholarship Scout',
       debugShowCheckedModeBanner: false,
       routerConfig: router,
+      scaffoldMessengerKey: messenger,
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(seedColor: teal)
@@ -175,6 +291,7 @@ class _ScoutAppState extends ConsumerState<ScoutApp> {
 
   @override
   void dispose() {
+    reminderTimer?.cancel();
     router.dispose();
     refresh.dispose();
     super.dispose();

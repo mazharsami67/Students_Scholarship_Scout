@@ -38,3 +38,7 @@ Run `backend/.venv/Scripts/python.exe backend/seed.py` to validate the catalog. 
 ## Apply Helper
 
 The backend loads `backend/.env` for `GEMINI_API_KEY` and optional `GEMINI_MODEL`. Keep this file private and outside Git. The three local tools work without Gemini; natural-language routing and SOP drafting require the server-side key and student consent.
+
+## Tracker and reminders
+
+Save a scholarship from its detail screen and manage status, notes, documents and drafts in Tracker. Reminders require a verified future deadline and student approval. Android uses approximate local notifications after permission; Chrome displays in-app reminders while open or reopened. Reminder preferences are local to the device and student, and signing out cancels that student's schedules.
