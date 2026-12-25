@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "852624786065",
+    "project_id": "scholarship-scout-mazhar",
+    "storage_bucket": "scholarship-scout-mazhar.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:852624786065:android:0061c66324405032677530",
+        "android_client_info": {
+          "package_name": "com.mazharsami.scholarshipscout"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAKHP_CROH8jTuoVuQog7BHdJua-C4F2iI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

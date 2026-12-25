@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function owner(uid) { return request.auth != null && request.auth.uid == uid; }
+  function shortText(value) { return value is string && value.size() > 0 && value.size() <= 160; }
+  function validProfile() {
+    let p = request.resource.data;
+    return p.keys().hasOnly(['fullName','nationality','countryOfResidence','currentEducationLevel','targetDegree','fieldOfStudy','cgpa','cgpaScale','preferredCountries','fundingPreference','englishTest','englishScore','achievements','careerGoals','profileCompleted','createdAt','updatedAt'])
+      && shortText(p.fullName) && shortText(p.nationality) && shortText(p.currentEducationLevel)
+      && shortText(p.targetDegree) && shortText(p.fieldOfStudy) && p.profileCompleted == true
+      && p.updatedAt == request.time && p.createdAt is timestamp
+      && p.get('countryOfResidence','') is string && p.get('countryOfResidence','').size() <= 160
+      && p.get('fundingPreference','') is string
+      && (p.get('cgpaScale',null) == null || (p.cgpaScale is number && p.cgpaScale > 0))
+      && (p.get('englishTest',null) == null || shortText(p.englishTest))
+      && (p.get('englishScore',null) == null || (p.englishScore is number && p.englishScore >= 0 && shortText(p.englishTest)))
+      && p.get('achievements','') is string && p.get('achievements','').size() <= 2000
+      && p.get('careerGoals','') is string && p.get('careerGoals','').size() <= 2000
+      && (p.get('cgpa',null) == null || (p.cgpa is number && p.cgpa >= 0 && p.cgpaScale is number && p.cgpaScale > 0 && p.cgpa <= p.cgpaScale))
+      && p.get('preferredCountries',[]) is list && p.get('preferredCountries',[]).size() <= 20;
+  }
+  match /users/{uid} {
+    allow get: if owner(uid);
+    allow create: if owner(uid) && validProfile() && request.resource.data.createdAt == request.time;
+    allow update: if owner(uid) && validProfile() && request.resource.data.createdAt == resource.data.createdAt;
+    match /applications/{sid} {
+      allow read, delete: if owner(uid);
+      allow create, update: if owner(uid) && request.resource.data.scholarshipId == sid
+        && request.resource.data.keys().hasOnly(['scholarshipId','status','completedDocumentIds','notes','sopDraft','createdAt','updatedAt'])
+        && request.resource.data.status in ['Saved','Preparing','Submitted','Accepted','Rejected'];
+    }
+  }
+  match /scholarships/{sid} { allow read: if request.auth != null; }
+ }
+}

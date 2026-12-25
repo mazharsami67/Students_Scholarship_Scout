@@ -21,8 +21,12 @@ flutter run -d chrome --web-port=7357
 flutter build apk --debug
 ```
 
-## Firebase preparation
+## Firebase configuration
 
-At Phase 2, use the dedicated Firebase project, register Web and Android with Android ID `com.mazharsami.scholarshipscout`, and run `dart pub global run flutterfire_cli:flutterfire configure --platforms=android,web` in mobile. Enable email/password and provision Firestore with owner-only student access before storing profiles. Supply backend credentials through process environment variables listed in backend/.env.example. Keep the Admin JSON outside the repository.
+Web and Android use the generated client configuration for `scholarship-scout-mazhar`. Email/password sign-in is enabled and the default Firestore database stores each profile at `users/{uid}`. The Flutter app uses the Firebase client SDK session on both platforms.
+
+To regenerate the client configuration from `mobile/`, run `dart pub global run flutterfire_cli:flutterfire configure --project=scholarship-scout-mazhar --platforms=android,web --android-package-name=com.mazharsami.scholarshipscout`. To deploy rule changes from the repository root, run `firebase deploy --only firestore:rules --project scholarship-scout-mazhar`.
+
+Backend-only credentials use the environment variables in `backend/.env.example`. Keep the Admin JSON outside the repository.
 
 For a USB demo, connect the authorized phone and run `adb reverse tcp:8000 tcp:8000`. Use the device loopback endpoint with a narrowly scoped debug network policy if needed.

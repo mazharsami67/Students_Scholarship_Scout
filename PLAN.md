@@ -5,7 +5,7 @@ Budget 9.5 hours. This plan supersedes the historical three-day estimate. Decisi
 | Phase | Deliverable and completion check | Budget | Status |
 |---|---|---:|---|
 | 1 | Initialize Git, scaffold Android/Web and Python, resolve packages, run Chrome and GET /health, check Android build | 1 h | Complete |
-| 2 | Material 3 shell, Firebase email/password authentication, protected routes and persistent student profile | 1.5 h | Pending |
+| 2 | Material 3 shell, Firebase email/password authentication, protected routes and persistent student profile | 1.5 h | Complete |
 | 3 | Validate and seed 40–50 sourced scholarships. Verify catalog filters, weighted matching, coverage and three-state eligibility | 2.5 h | Pending |
 | 4 | Test four quick actions, bounded Gemini intent routing, personalized checklist and consent-based editable SOP | 1.5 h | Pending |
 | 5 | Persist tracker updates and verify approved reminders on Android and in-app reminders on Chrome | 1 h | Pending |
@@ -19,3 +19,11 @@ Reuse nine screens for authentication, profile, home, explorer/matches, scholars
 - Uvicorn served GET /health over loopback with HTTP 200 and {"status":"ok"}. The Windows Python 3.11 environment passed pip check.
 - The Android debug APK built with compile SDK 37, core library desugaring and Kotlin incremental compilation disabled for the cross-drive project/cache setup. Artifact: mobile/build/app/outputs/flutter-apk/app-debug.apk. Device installation is scheduled for Phase 6.
 - FlutterFire CLI 1.5.0 and the Firebase packages are installed. Live Firebase configuration and authentication verification belong to Phase 2.
+
+## Phase 2 verification
+
+- Registered Web and Android on `scholarship-scout-mazhar`, generated the client configuration, and deployed ownership rules to the existing default Firestore database.
+- Dart formatting completed, Flutter analysis reported zero issues, and all three Flutter tests passed. Coverage includes route guards, auth form validation and visibility, and switching a populated profile into edit mode at 360 px.
+- Chrome release mode ran on port 7357 after a Windows Dart compiler crash in debug mode. Live browser SDK checks verified registration, profile creation and update, persistence of sign-in and profile data across reload, logout and subsequent password login. The running Flutter app routed to login, profile setup and home as the account state changed. The browser probe used SDK calls for data entry.
+- Live Firestore checks confirmed denials for anonymous and cross-user profile reads, a cross-user application read, and a client catalog write. An authenticated missing catalog document returned a normal missing-document response.
+- Physical Android testing remains scheduled for Phase 6. Explore, AI Helper and Tracker display their pending module states.
