@@ -1,4 +1,7 @@
-﻿import os
+﻿import base64
+import json
+import ntpath
+import os
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -6,7 +9,7 @@ from urllib.parse import quote
 
 import firebase_admin
 import requests
-from firebase_admin import auth, firestore
+from firebase_admin import auth, credentials as firebase_credentials, firestore
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -18,6 +21,49 @@ from starlette.concurrency import run_in_threadpool
 from .matching import rank_matches, search_catalog
 from .agent import AgentRequest, run_agent
 
+DEFAULT_ALLOWED_ORIGINS = (
+    'https://scholarship-scout-mazhar.web.app,'
+    'https://scholarship-scout-mazhar.firebaseapp.com'
+)
+
+
+def parse_allowed_origins(raw: str | None = None) -> list[str]:
+    source = DEFAULT_ALLOWED_ORIGINS if raw is None else raw
+    origins = [origin.strip().rstrip('/') for origin in source.split(',') if origin.strip()]
+    if '*' in origins:
+        raise RuntimeError('Wildcard CORS (*) is not allowed; configure explicit origins in ALLOWED_ORIGINS.')
+    return origins
+
+
+def load_firebase_credential():
+    raw_secret = (os.getenv('FIREBASE_SERVICE_ACCOUNT_JSON') or '').strip()
+    if raw_secret:
+        try:
+            payload = raw_secret
+            if not payload.startswith('{'):
+                payload = base64.b64decode(payload).decode('utf-8')
+            info = json.loads(payload)
+            if not isinstance(info, dict):
+                raise ValueError('Expected JSON object')
+            return firebase_credentials.Certificate(info)
+        except Exception:
+            raise RuntimeError(
+                'Invalid FIREBASE_SERVICE_ACCOUNT_JSON configuration; '
+                'expected valid Firebase service-account JSON.'
+            ) from None
+    cred_path = (os.getenv('GOOGLE_APPLICATION_CREDENTIALS') or '').strip()
+    if cred_path:
+        if os.name != 'nt' and ntpath.splitdrive(cred_path)[0]:
+            raise RuntimeError('GOOGLE_APPLICATION_CREDENTIALS must not use a Windows file path.')
+        if not os.path.isfile(cred_path):
+            raise RuntimeError('GOOGLE_APPLICATION_CREDENTIALS secret file was not found.')
+        try:
+            return firebase_credentials.Certificate(cred_path)
+        except Exception:
+            raise RuntimeError('Invalid Firebase service-account file in GOOGLE_APPLICATION_CREDENTIALS.') from None
+    return None
+
+
 @asynccontextmanager
 async def lifespan(_app):
     # ADC discovery can time out on local workstations; probe once before serving requests.
@@ -26,11 +72,16 @@ async def lifespan(_app):
 
 
 app = FastAPI(title='Scholarship Scout', lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origin_regex=r'http://(localhost|127\.0\.0\.1)(:\d+)?',
-                   allow_methods=['GET', 'POST'], allow_headers=['Authorization', 'Content-Type'])
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=parse_allowed_origins(os.getenv('ALLOWED_ORIGINS')),
+    allow_origin_regex=r'http://(localhost|127\.0\.0\.1)(:\d+)?',
+    allow_methods=['GET', 'POST'],
+    allow_headers=['Authorization', 'Content-Type'],
+)
 bearer = HTTPBearer(auto_error=False)
 project_id = os.getenv('FIREBASE_PROJECT_ID', 'scholarship-scout-mazhar')
-firebase_app = firebase_admin.initialize_app(options={'projectId': project_id})
+firebase_app = firebase_admin.initialize_app(load_firebase_credential(), options={'projectId': project_id})
 # ID token verification only uses Google's public signing certificates. This app has no
 # privileged credential and is never used for Firestore writes or user administration.
 verifier_app = firebase_admin.initialize_app(AnonymousCredentials(), options={'projectId': project_id},
