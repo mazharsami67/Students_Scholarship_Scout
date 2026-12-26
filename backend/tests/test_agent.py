@@ -1,4 +1,4 @@
-﻿import json
+import json
 
 import pytest
 from fastapi import HTTPException
@@ -98,9 +98,9 @@ def test_invalid_client_parameters_and_provider_failure(monkeypatch, profile, re
 
 def test_agent_endpoint_loads_verified_owner(monkeypatch, profile, records):
     seen = []
-    monkeypatch.setattr(main, 'student_profile', lambda uid: seen.append(uid) or profile)
-    monkeypatch.setattr(main, 'catalog', lambda: records)
-    response = main.agent(agent.AgentRequest(action='search_scholarships', query='Fulbright'), uid='verified-uid')
+    monkeypatch.setattr(main, 'student_profile', lambda student: seen.append(student.uid) or profile)
+    monkeypatch.setattr(main, 'catalog', lambda student: records)
+    response = main.agent(agent.AgentRequest(action='search_scholarships', query='Fulbright'), student=main.AuthenticatedStudent('verified-uid', 'test-token'))
     assert seen == ['verified-uid'] and response['result']['total'] == 1
 
 

@@ -330,18 +330,25 @@ class _ApplicationEditorState extends ConsumerState<ApplicationEditor> {
       ),
     );
     if (approved != true || !mounted) return;
+    final router = GoRouter.of(context);
+    final uid = widget.uid;
+    final sid = widget.sid;
     setState(() {
       busy = true;
       feedback = null;
     });
     try {
-      requireOwner(widget.uid);
-      await reminderService.cancel(widget.uid, widget.sid);
-      requireOwner(widget.uid);
-      await applicationRef(widget.uid, widget.sid).delete();
+      requireOwner(uid);
+      await reminderService.cancel(uid, sid);
       if (mounted) {
-        ref.invalidate(reminderProvider(widget.uid));
-        context.go('/tracker');
+        ref.invalidate(reminderProvider(uid));
+      }
+      requireOwner(uid);
+      await applicationRef(uid, sid).delete();
+      // The Firestore deletion can dispose this editor before the write completes.
+      if (router.routerDelegate.currentConfiguration.uri.path ==
+          '/applications/$sid') {
+        router.go('/tracker');
       }
     } catch (_) {
       if (mounted) {

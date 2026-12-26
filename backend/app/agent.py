@@ -111,14 +111,19 @@ def propose_plan(request, records):
     if not request.consent_to_route:
         raise HTTPException(403, 'Approve sending your request to Gemini before routing.')
     choices = [{'id': r['id'], 'title': r['title']} for r in records]
-    prompt = ('Translate the student request into a JSON object {"steps": [...]} with 1 to 3 steps. '
-              'Use only these actions: search_scholarships, check_eligibility, generate_checklist, draft_sop. '
-              'Each step has action; search may have query and filters (country, degree, field, funding, '
-              'deadline_status, sort); other actions need scholarship_id from the catalog or selected ID. '
-              'Never include consent, student information, generated text, extra keys or executable code. '
-              'Do not guess IDs or invent a tool. If unclear use search with the relevant query. '
-              'Return JSON only. Input data: ' + json.dumps({'request': request.message,
-                  'selected_id': request.scholarship_id, 'catalog': choices}, ensure_ascii=False))
+    prompt = ('Translate only the explicitly requested tasks into a JSON object {"steps": [...]} with 1 to 3 steps. '
+              'Use search_scholarships for finding scholarships, check_eligibility for assessing eligibility, '
+              'generate_checklist for preparing documents or a document checklist, and draft_sop only when the '
+              'student explicitly asks to write a statement of purpose or SOP. Preparing documents never implies '
+              'drafting an SOP. For "check eligibility and prepare documents", return exactly check_eligibility '
+              'then generate_checklist. Do not add helpful but unrequested steps. If a scholarship is selected, '
+              'use its ID unless the request explicitly names another existing scholarship. Each step has action; '
+              'search may have query and filters (country, degree, field, funding, deadline_status, sort); other '
+              'actions need scholarship_id from the catalog or selected ID. Never include consent, student '
+              'information, generated text, extra keys or executable code. Do not guess IDs or invent a tool. '
+              'If unclear use search with the relevant query. Return JSON only. Input data: '
+              + json.dumps({'request': request.message, 'selected_id': request.scholarship_id,
+                            'catalog': choices}, ensure_ascii=False))
     try:
         return RoutePlan.model_validate_json(gemini_text(prompt, json_output=True)).steps
     except ValidationError:
